@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analizador de Medición de Resistencia Eléctrica - INTI</title>
+  <link rel="icon" type="image/png" href="inti_logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <img src="inti_logo.png" alt="Logo INTI" class="brand-logo">
+        </div>
+        <div>
+          <h1>Analizador de Medición de Resistencia Eléctrica</h1>
+          <p class="subtitle">Puente MI6010SW v1.8.4 · Departamento de Patrones Cuánticos · Rango Bajo y Medio</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="status-pill" class="status-pill status-ready">Seleccione los archivos de entrada</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alert-banner" class="alert-banner hidden" role="alert">
+      <span id="alert-text"></span>
+      <button type="button" id="alert-close" class="alert-close" aria-label="Cerrar aviso">&times;</button>
+    </div>
+
+    <form id="analysis-form" novalidate>
+      <!-- PASO 1: SELECCIÓN DE ARCHIVOS -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <span class="step-tag">Paso 1</span>
+            <h2>Selección de Archivos de Entrada</h2>
+          </div>
+          <button type="button" id="btn-consultar-rutas" class="btn btn-ghost">Consultar rutas</button>
+        </div>
+
+        <div class="files-grid">
+          <!-- Archivo .mea -->
+          <div class="file-box" data-dropzone="mea">
+            <div class="file-box-head">
+              <span class="file-ext-badge">.mea</span>
+              <h3>Mediciones del Puente</h3>
+            </div>
+            <p class="file-hint">Suba o arrastre el archivo .mea exportado por MI6010.</p>
+            <div class="file-upload-row">
+              <label class="btn btn-secondary file-btn" for="input-mea">
+                Seleccionar *.mea
+                <input type="file" id="input-mea" accept=".mea" hidden>
+              </label>
+              <button type="button" id="clear-mea" class="btn-link hidden">Quitar</button>
+            </div>
+            <div id="estado-mea" class="file-status">Ningún archivo seleccionado</div>
+          </div>
+
+          <!-- Archivo .dat -->
+          <div class="file-box" data-dropzone="dat">
+            <div class="file-box-head">
+              <span class="file-ext-badge">.dat</span>
+              <h3>Registro de Temperatura</h3>
+            </div>
+            <p class="file-hint">Suba o arrastre el archivo .dat adquirido desde LabVIEW.</p>
+            <div class="file-upload-row">
+              <label class="btn btn-secondary file-btn" for="input-dat">
+                Seleccionar *.dat
+                <input type="file" id="input-dat" accept=".dat" hidden>
+              </label>
+              <button type="button" id="clear-dat" class="btn-link hidden">Quitar</button>
+            </div>
+            <div id="estado-dat" class="file-status">Ningún archivo seleccionado</div>
+          </div>
+
+          <!-- Archivo Base .txt -->
+          <div class="file-box" data-dropzone="base">
+            <div class="file-box-head">
+              <span class="file-ext-badge">.txt</span>
+              <h3>Base de Datos</h3>
+            </div>
+            <p class="file-hint">Suba el archivo .txt de patrones y sondas para habilitar los desplegables.</p>
+            <div class="file-upload-row">
+              <label class="btn btn-secondary file-btn" for="input-base">
+                Seleccionar Base
+                <input type="file" id="input-base" accept=".txt" hidden>
+              </label>
+              <button type="button" id="clear-base" class="btn-link hidden">Quitar</button>
+            </div>
+            <div id="estado-base" class="file-status">Ningún archivo seleccionado</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INFORMACIÓN EXTRA DEL ENCABEZADO .MEA -->
+      <section id="mea-header-card" class="card hidden">
+        <div class="card-header">
+          <div>
+            <span class="step-tag">Archivo .mea</span>
+            <h2>Información del Encabezado de Medición</h2>
+            <p id="mea-header-subtitle" class="muted-text"></p>
+          </div>
+          <div class="header-controls">
+            <label class="checkbox-inline" for="check-mea-vacios">
+              <input type="checkbox" id="check-mea-vacios">
+              <span>Mostrar campos vacíos</span>
+            </label>
+          </div>
+        </div>
+        <div id="mea-header-groups" class="mea-groups-grid"></div>
+      </section>
+
+      <!-- PASO 2: CONFIGURACIÓN DE PARÁMETROS DEL ENSAYO -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <span class="step-tag">Paso 2</span>
+            <h2>Parámetros del Ensayo</h2>
+          </div>
+          <span id="base-summary" class="muted-text">Cargue el archivo Base (.txt) para listar patrones y sensores</span>
+        </div>
+
+        <div class="params-grid">
+          <!-- Bloque Resistencia y Modo -->
+          <div class="param-group">
+            <h3>Medición de Resistencia</h3>
+
+            <div class="form-field">
+              <label class="field-label" for="select-patron">Patrón (Rs)</label>
+              <select id="select-patron" name="nombre_patron" class="form-select" disabled required>
+                <option value="">Suba primero el archivo Base (.txt)...</option>
+              </select>
+              <span id="patron-meta" class="field-meta"></span>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="select-rango">Análisis (Modo de rango)</label>
+              <select id="select-rango" name="tipo_rango" class="form-select"></select>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="input-muestras">Muestras para estadística</label>
+              <input id="input-muestras" name="n_muestras" type="number" min="1" step="1" value="25" class="form-input" required>
+            </div>
+
+            <div class="checkbox-list">
+              <label class="checkbox-item" for="check-gamma-inv">
+                <input type="checkbox" id="check-gamma-inv" name="gamma_inv">
+                <span>¿Rx fue seteado como Rs? <small>(invierte relación gamma)</small></span>
+              </label>
+              <label class="checkbox-item" for="check-extensor">
+                <input type="checkbox" id="check-extensor" name="usar_extensor" checked>
+                <span>¿Se utilizó el extensor 6011D/300?</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Bloque Temperatura Patrón Rs -->
+          <div class="param-group">
+            <h3>Temperatura del Patrón (Rs)</h3>
+
+            <div class="form-field">
+              <label class="field-label" for="select-sensor-rs">Sensor Rs</label>
+              <select id="select-sensor-rs" name="sensor_rs" class="form-select" disabled required>
+                <option value="">Suba primero el archivo Base (.txt)...</option>
+              </select>
+              <span id="sensor-rs-meta" class="field-meta"></span>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="select-col-rs">Guardada en (.dat)</label>
+              <select id="select-col-rs" name="columna_rs" class="form-select"></select>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="select-dmm-rs">DMM Rs</label>
+              <select id="select-dmm-rs" name="dmm_rs" class="form-select"></select>
+            </div>
+          </div>
+
+          <!-- Bloque Temperatura Mesurando Rx -->
+          <div class="param-group">
+            <h3>Temperatura del Mesurando (Rx)</h3>
+
+            <div class="form-field">
+              <label class="field-label" for="select-sensor-rx">Sensor Rx</label>
+              <select id="select-sensor-rx" name="sensor_rx" class="form-select" disabled required>
+                <option value="">Suba primero el archivo Base (.txt)...</option>
+              </select>
+              <span id="sensor-rx-meta" class="field-meta"></span>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="select-col-rx">Guardada en (.dat)</label>
+              <select id="select-col-rx" name="columna_rx" class="form-select"></select>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="select-dmm-rx">DMM Rx</label>
+              <select id="select-dmm-rx" name="dmm_rx" class="form-select"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-bar">
+          <button type="button" id="btn-reset" class="btn btn-ghost">Resetear configuración</button>
+          <button type="submit" id="btn-ejecutar" class="btn btn-primary">
+            <span class="btn-spinner hidden" id="run-spinner"></span>
+            <span id="run-label">Confirmar y Ejecutar Análisis</span>
+          </button>
+        </div>
+      </section>
+    </form>
+
+    <!-- RESUMEN DE RUTAS / CONFIGURACIÓN -->
+    <section id="rutas-panel" class="card hidden">
+      <div class="card-header">
+        <h2>Archivos y Configuración Actual</h2>
+        <button type="button" id="btn-cerrar-rutas" class="btn btn-ghost">Ocultar</button>
+      </div>
+      <div id="rutas-contenido" class="rutas-grid"></div>
+    </section>
+
+    <!-- PASO 3: RESULTADOS -->
+    <section id="results-section" class="results-stack hidden">
+      <div class="results-actions">
+        <button type="button" id="btn-export-pdf" class="btn btn-primary">
+          Guardar informe PDF
+        </button>
+      </div>
+
+      <div class="card hero-result">
+        <div class="hero-main">
+          <span class="step-tag">Resultado Final (k = 2)</span>
+          <div class="hero-value" id="res-valor-final">—</div>
+          <div class="hero-sub" id="res-sin-redondear">—</div>
+        </div>
+        <div class="hero-meta-grid" id="res-meta-grid"></div>
+      </div>
+
+      <div class="two-col-grid">
+        <section class="card">
+          <div class="card-header">
+            <h2>Presupuesto de Incertidumbre de Resistencia (Rx)</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Componente</th>
+                  <th class="num">Estándar u (Ω)</th>
+                  <th class="num">Contribución (µΩ/Ω)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-unc-r"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Presupuesto de Incertidumbre de Temperatura</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sonda</th>
+                  <th>Fuente</th>
+                  <th class="num">u (°C)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-unc-t"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Detalle de Mediciones Procesadas</h2>
+            <p class="muted-text" id="mediciones-count-label"></p>
+          </div>
+          <div class="inline-control">
+            <label class="field-label" for="select-medicion">Medición:</label>
+            <select id="select-medicion" class="form-select select-compact"></select>
+          </div>
+        </div>
+
+        <div id="medicion-detalle-card" class="measurement-spotlight"></div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th class="num">R Media [Ω]</th>
+                <th class="num">Desvío Estándar</th>
+                <th class="num">T Patrón [°C]</th>
+                <th class="num">T Mesurando [°C]</th>
+                <th>Inicio</th>
+                <th>Finalización</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-mediciones"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="resumen-agrupado-card" class="card hidden">
+        <div class="card-header">
+          <h2 id="resumen-agrupado-titulo">Resumen Agrupado</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead id="thead-agrupado"></thead>
+            <tbody id="tbody-agrupado"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Gráficos del Ensayo</h2>
+        </div>
+        <div id="graficos-grid" class="charts-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="chart-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">Gráfico</h3>
+        <button type="button" id="modal-close" class="alert-close">&times;</button>
+      </div>
+      <img id="modal-img" src="" alt="Gráfico ampliado">
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

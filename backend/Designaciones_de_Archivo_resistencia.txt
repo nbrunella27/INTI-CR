@@ -1,0 +1,79 @@
+6010 S/N:
+Scanner #1 S/N:
+Sc #1 4220-1R S/N:
+Scanner #2 S/N:
+Sc #2 4220-1R S/N:
+6011 S/N:
+P.S. S/N:
+Extender S/N:
+Switch S/N:
+Chub-E4 S/N:
+FLUKE 5700A S/N:
+Start Time:
+Temperature (C):
+Pressure (kPa):
+Humidity (% RH):
+Bath Temperature (C):
+V Bath Temperature (C):
+Program:
+Task:
+Element:
+Current (A):
+Settle Time (s):
+
+
+Filter:
+Measurements:
+Statistics:
+
+Rx As Standard:
+Rs Designator:
+Rs Cal. Value (Ohms):
+Rs Actual Value (Ohms):
+Rs Cal. Date:
+Rs Drift (ppm):
+Rs Uncertainty (ppm):
+Rs Scanner Channel:
+Rs Serial Number:
+Rs ID Number:
+Rs Auto Update:
+Rs Max Current (A):
+Rs Type:
+Rs Model:
+Rs Coeff Temp. (C):
+Rs PRT Range:
+Rs THERM/1K Designator:
+Rs a:
+Rs b:
+Rs c:
+Rs d:
+Rs c1:
+Rs c2:
+Rs c3:
+Rs c4:
+Rs c5:
+Rx Designator:
+Rx Cal. Value (Ohms):
+Rx Actual Value (Ohms):
+Rx Cal. Date:
+Rx Drift (ppm):
+Rx Uncertainty (ppm):
+Rx Scanner Channel:
+Rx Serial Number:
+Rx ID Number:
+Rx Auto Update:
+Rx Max Current (A):
+Rx Type:
+Rx Model:
+Rx Coeff Temp. (C):
+Rx PRT Range:
+Rx THERM/1K Designator:
+Rx a:
+Rx b:
+Rx c:
+Rx d:
+Rx c1:
+Rx c2:
+Rx c3:
+Rx c4:
+Rx c5:
